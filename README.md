@@ -1,96 +1,60 @@
-# Divina Pele · Dra. Letícia Sebem — site institucional (demonstração)
+# Divina Pele · Dra. Letícia Sebem
 
-> **Projeto de demonstração comercial.** Não é o site oficial da clínica. O conteúdo
-> ainda precisa ser validado pela cliente (veja [docs/CONTEUDO-A-CONFIRMAR.md](docs/CONTEUDO-A-CONFIRMAR.md)).
-> Em modo demonstração, o site não é indexado por buscadores.
+Site institucional da **Divina Pele**, clínica de estética da Dra. Letícia Sebem: uma experiência de rolagem com motion design, comparador antes/depois e agendamento pelo WhatsApp.
 
-## Stack
+🌐 https://draleticiasebem.com
 
-- **Next.js 16** (App Router, páginas 100% estáticas) + **React 19** + **TypeScript**
-- CSS Modules + tokens em `src/app/globals.css` (sem frameworks de UI)
-- `next/font` (Bodoni Moda, Manrope, Pinyon Script) e `next/image` (AVIF/WebP automáticos)
-- Nenhuma dependência além de `next`, `react` e `react-dom`
+## Tecnologia
+
+Site estático, sem build: HTML + CSS + JavaScript.
+
+- [GSAP 3.12.5](https://gsap.com) + ScrollTrigger: animações e cenas ligadas à rolagem
+- [Lenis 1.1.13](https://github.com/darkroomengineering/lenis): rolagem suave (somente mouse/trackpad)
+- Fontes: Cormorant Garamond + Manrope (Google Fonts)
+
+Bibliotecas carregadas por CDN, com versão fixa. Respeita `prefers-reduced-motion`.
 
 ## Estrutura
 
 ```
-src/
-  app/
-    layout.tsx          # fontes, metadados, SEO, JSON-LD
-    page.tsx            # composição das seções
-    globals.css         # tokens de design, botões, animações de revelação
-    privacidade/        # aviso de privacidade (provisório)
-    robots.ts sitemap.ts icon.svg
-  components/           # uma pasta de responsabilidade por seção (+ .module.css)
-  content/site.ts       # TODO o conteúdo editável (contato, procedimentos, cursos, vídeos…)
-public/
-  images/clinica/       # fotos reais da clínica (fornecidas)
-  images/brand/         # fotos públicas da Dra. e logotipo do Instituto
-  images/stock/         # imagens ilustrativas CC0 (procedimentos)
-  videos/               # destino dos vídeos do Higgsfield
-docs/
-  CONTEUDO-A-CONFIRMAR.md
-  HIGGSFIELD.md
+index.html                 estrutura e conteúdo semântico
+assets/css/main.css        direção de arte (tokens, seções, responsivo, movimento)
+assets/js/content.js       ← TODOS os dados editáveis (contatos, endereço, tratamentos, cursos, depoimentos, resultados)
+assets/js/app.js           renderização do conteúdo, WhatsApp, navegação, menu
+assets/js/before-after.js  componente BeforeAfterSlider (comparador antes/depois)
+assets/js/motion.js        sistema de animação (data-reveal, data-split, data-speed, data-zoom)
+assets/img/                fotos da clínica otimizadas (inteira + 760px)
+assets/resultados/         fotos de resultados reais e autorizadas
+robots.txt · sitemap.xml
 ```
 
-**Para editar textos, telefone, endereço, horários ou procedimentos, altere apenas
-`src/content/site.ts`.** Cada dado traz o status `VERIFICADO`, `A CONFIRMAR` ou `PROVISÓRIO`
-e a fonte.
+## Como editar o conteúdo
+
+Tudo fica em `assets/js/content.js`. Campo vazio = não aparece no site.
+
+- **Endereço:** preencha `endereco.linha`, `cidade`, `cep` e `mapa` (link do Google Maps).
+- **Novo tratamento:** acrescente um item em `tratamentos`.
+- **Cursos:** acrescente itens em `cursos` (nome, público, modalidade, descrição, duração).
+- **Depoimentos:** só reais e autorizados, em `depoimentos`.
+- **Novo caso antes/depois:** coloque as duas fotos (mesmo enquadramento) em `assets/resultados/` e acrescente um item em `resultados`.
 
 ## Rodar localmente
 
-Requer Node.js 20.9 ou superior.
+Qualquer servidor estático serve. Exemplos:
 
 ```bash
-npm install
-npm run dev        # http://localhost:3000
-npm run build      # build de produção
-npm start          # serve o build
+npx serve .
+# ou
+python -m http.server 4600
 ```
 
-## Publicar na Vercel
+Abra http://localhost:4600
 
-1. Crie um repositório no GitHub e envie o projeto:
-   ```bash
-   git init
-   git add .
-   git commit -m "Site Divina Pele (demonstração)"
-   git branch -M main
-   git remote add origin https://github.com/<usuario>/<repositorio>.git
-   git push -u origin main
-   ```
-2. Em [vercel.com/new](https://vercel.com/new), importe o repositório. A Vercel detecta o
-   Next.js automaticamente; não é preciso configurar build.
-3. Em **Settings → Environment Variables**, defina:
-   | Variável | Demonstração | Produção (após aprovação) |
-   |---|---|---|
-   | `NEXT_PUBLIC_SITE_URL` | `https://<projeto>.vercel.app` | `https://draleticiasebem.com` |
-   | `NEXT_PUBLIC_DEMO_MODE` | `true` | `false` |
-4. Deploy. Com `NEXT_PUBLIC_DEMO_MODE=true`, o site envia `noindex` e o `robots.txt`
-   bloqueia buscadores.
+## Publicar
 
-Alternativa sem GitHub: `npx vercel` na pasta do projeto.
+Basta enviar os arquivos para qualquer hospedagem estática (GitHub Pages, Vercel, Netlify, cPanel).
+No **GitHub Pages**: Settings → Pages → Branch `main` / pasta raiz.
 
-## Vídeos (Higgsfield)
+---
 
-Os vídeos **ainda não foram gerados**. As três áreas já estão preparadas, e hoje exibem as
-fotos como fallback. Para ativar:
-
-1. Gere os vídeos com os prompts de [docs/HIGGSFIELD.md](docs/HIGGSFIELD.md).
-2. Otimize (exemplo com ffmpeg, 1920px, sem áudio):
-   ```bash
-   ffmpeg -i entrada.mp4 -an -vf "scale=1920:-2" -c:v libx264 -crf 24 -preset slow -movflags +faststart public/videos/hero.mp4
-   ffmpeg -i entrada.mp4 -an -vf "scale=1920:-2" -c:v libvpx-vp9 -crf 34 -b:v 0 public/videos/hero.webm
-   ```
-3. Em `src/content/site.ts`, preencha `videos.hero.src = { mp4: "/videos/hero.mp4", webm: "/videos/hero.webm" }`
-   (e o mesmo para `transition` e `experience`).
-
-O componente `MediaLoop` já cuida de `autoplay`, `muted`, `loop`, `playsInline`, poster de
-fallback, pausa fora da tela, `prefers-reduced-motion` e modo de economia de dados.
-
-## Créditos de imagem
-
-- Fotos da clínica e da Dra. Letícia: material da cliente e do site público draleticiasebem.com.
-  É preciso confirmar a autorização de uso.
-- Ilustrações de procedimentos: [StockSnap](https://stocksnap.io), licença CC0
-  (IDs: L98SVEZOVY, YGQRGVJ3MW, FRDOUEB81I, VTD0ZZ6HOV, RTIJANUFFS).
+© Divina Pele · Dra. Letícia Sebem. Fotografias de resultados publicadas com autorização da paciente; não reutilizar.
